@@ -1,4 +1,4 @@
-// TravelFest Hoja de Ruta v2.2 - compatible con database.js y victory.db existentes.
+// TravelFest Hoja de Ruta v2.2.1 - espera a que SQLite termine de crear las tablas.
 const express = require("express");
 const db = require("./database");
 const { GoogleGenerativeAI } = require("@google/generative-ai");
@@ -101,7 +101,7 @@ function html(title,body,js="") {
  *{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#172033;font:15px Arial,sans-serif}.bar{background:#101827;color:#fff;padding:16px;font-weight:bold}.wrap{max-width:760px;margin:auto;padding:16px 14px 70px}.card{background:#fff;border:1px solid #dbe3ed;border-radius:15px;padding:16px;margin:12px 0}.input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;margin:5px 0}.btn{display:inline-block;width:100%;padding:13px;border:0;border-radius:10px;margin:5px 0;font-weight:bold;font-size:15px;text-align:center;text-decoration:none;cursor:pointer}.yellow{background:#f5b700;color:#172033}.green{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.muted{color:#64748b;font-size:12px}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.pax{padding:12px 0;border-bottom:1px solid #e2e8f0;display:flex;gap:8px;align-items:center}.seat{background:#e8eef5;padding:10px;border-radius:8px;font-weight:bold}#map{height:240px;border-radius:12px}
  </style></head><body><div class="bar">🚌 TravelFest · ${esc(title)}</div>${body}${js}</body></html>`;
 }
-app.get("/health",(req,res)=>res.json({ok:true,version:"2.2.0",aiConfigured:!!ai,model:MODEL,time:new Date().toISOString()}));
+app.get("/health",(req,res)=>res.json({ok:true,version:"2.2.1",aiConfigured:!!ai,model:MODEL,time:new Date().toISOString()}));
 
 app.get("/",(req,res)=>{
  const body=`<main class="wrap"><section class="card"><h1>Acceso de chofer</h1><p class="muted">Ingresá tu DNI. La cámara no es obligatoria.</p>
@@ -158,4 +158,4 @@ app.get("/viaje/:viaje_id",async(req,res)=>{try{const v=await get("SELECT * FROM
  res.send(html("App Chofer",body,js))}catch(e){console.error(e);res.status(500).send("Error al abrir viaje")}});
 app.use((err,req,res,next)=>{console.error("Express:",err);res.status(400).send(esc(err.message||"Error"))});
 
-(async()=>{try{await migrate();app.listen(PORT,"0.0.0.0",()=>console.log(`TravelFest v2.2 en puerto ${PORT}; IA ${ai?MODEL:"SIN CLAVE"}`))}catch(e){console.error("Inicio fallido:",e);process.exit(1)}})();
+(async()=>{try{await db.ready;await migrate();app.listen(PORT,"0.0.0.0",()=>console.log(`TravelFest v2.2.1 en puerto ${PORT}; IA ${ai?MODEL:"SIN CLAVE"}`))}catch(e){console.error("Inicio fallido:",e);process.exit(1)}})();
